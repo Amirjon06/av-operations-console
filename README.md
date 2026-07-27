@@ -2,10 +2,12 @@
 
 Sample app for the Cloud and API Automation Developer position.
 
-Combines an AV equipment inventory and a staff shift schedule into one interface,
-restricts device control by role, and generates JSON payloads for AV hardware.
+Puts an AV equipment inventory and a staff shift schedule in one dashboard, limits
+device control to managers, and generates JSON command payloads for AV hardware.
 
 ## Run it
+
+Requires Python 3.10 or newer.
 
 ```bash
 cd web_app
@@ -15,37 +17,24 @@ pip install -r requirements.txt
 python app.py
 ```
 
-Then open http://127.0.0.1:5050
+Open http://127.0.0.1:5050 (port 5050 because macOS uses 5000 for AirPlay).
 
-Port 5050 instead of 5000 because macOS uses 5000 for AirPlay and returns a 403.
-
-## Accounts
+## Sign in
 
 | Username | Password | Role | Can do |
 |---|---|---|---|
 | `mgr1` | `mgr123` | Manager | View data, send device commands |
 | `tech1` | `tech123` | Technician | View data only |
 
-Both are listed on the sign in page. The selector in the top bar switches between
+Both are shown on the sign in page. The selector in the top bar switches between
 them.
 
-## Data
+## What to try
 
-The two spreadsheets are CSV files in `web_app/data/`. 24 devices across 8 rooms,
-and 10 staff shifts. `load_equipment()` and `load_schedules()` in `app.py` are the
-only functions that read them, so switching to the Google Sheets API means
-replacing those two.
-
-## How to check the requirements
-
-**Roles.** Sign in as `tech1`. Device Control is locked, and opening it shows the
-403 the server returns. Switch to `mgr1` and it unlocks.
-
-**Trigger a command.** As a manager, open Device Control, pick a device and a
-command, press Send Command.
-
-**See the payload.** It shows in the JSON Payload Output panel next to the
-builder and updates as you change the dropdowns. It also gets logged.
+1. Sign in as `tech1`. Device Control is locked and shows the 403 the API returns.
+2. Switch to `mgr1`. Device Control unlocks.
+3. Pick a device and command, then Send Command. The payload appears beside the
+   builder and updates live as you change the dropdowns.
 
 ```json
 {
@@ -59,13 +48,13 @@ builder and updates as you change the dropdowns. It also gets logged.
 }
 ```
 
-Each device only offers the commands in its `supported_commands` column, and the
-server rejects anything outside that list.
+Each device only offers the commands listed in its `supported_commands` column,
+and the server rejects anything outside that list.
 
 ## Access control
 
-Permissions live in one `ROLE_PERMISSIONS` map and are applied by the
-`require_permission` decorator on the API. It is not just a hidden button:
+Permissions are in one `ROLE_PERMISSIONS` map, applied by a `require_permission`
+decorator on the API. Hiding the button is not what stops a technician:
 
 ```console
 $ curl -b technician_session -X POST localhost:5050/api/command \
@@ -78,6 +67,12 @@ $ curl -b technician_session -X POST localhost:5050/api/command \
 
 Passwords are SHA-256 hashed and compared in constant time.
 
+## Data
+
+Two CSV files in `web_app/data/`: 24 devices across 8 rooms, and 10 staff shifts.
+They are read by `load_equipment()` and `load_schedules()` in `app.py`, so
+switching to the Google Sheets API means replacing those two functions.
+
 ## Tests
 
 ```bash
@@ -85,21 +80,16 @@ cd web_app && python test_app.py           # 33 tests
 cd apps_script_bonus && node test_code.js  # 32 tests
 ```
 
-Apps Script can't run outside Google, so `test_code.js` mocks the Google services
+Apps Script cannot run outside Google, so `test_code.js` mocks the Google services
 and runs the real functions from `Code.gs`.
 
 ## Layout
 
-```
-web_app/            Flask API and front end (main submission)
-apps_script_bonus/  Google Apps Script version
-streamlit_app/      Earlier Streamlit version
-```
-
-The Apps Script version does the same role check inside `triggerDeviceCommand()`.
-Its logic is tested but I have not deployed it to a Google account yet.
+`web_app/` is the main submission. `apps_script_bonus/` is a Google Apps Script
+version with the same role check, tested but not yet deployed.
+`streamlit_app/` is an earlier Streamlit build.
 
 ---
 
-Student project built for a job application. Not affiliated with NYU. The NYU
-name and torch mark belong to New York University.
+Student project for a job application. Not affiliated with NYU. The NYU name and
+torch mark belong to New York University.
