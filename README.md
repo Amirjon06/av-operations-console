@@ -1,3 +1,8 @@
+**Live demo:** https://av-operations-console.onrender.com
+
+Sign in as `mgr1` / `mgr123` (Manager) or `tech1` / `tech123` (Technician).
+First load can take up to a minute while the free instance wakes up.
+
 # AV Operations Console
 
 Sample app for the Cloud and API Automation Developer position.
