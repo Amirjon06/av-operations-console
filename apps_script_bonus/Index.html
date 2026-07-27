@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <base target="_top">
+  <meta charset="utf-8">
+  <style>
+    body { font-family: Arial, sans-serif; max-width: 960px; margin: 30px auto; color: #1a1a1a; }
+    h1 { font-size: 22px; }
+    table { border-collapse: collapse; width: 100%; margin-bottom: 24px; font-size: 13px; }
+    th, td { border: 1px solid #ddd; padding: 6px 8px; text-align: left; }
+    th { background: #f4f4f4; }
+    .tabs { display: flex; gap: 8px; margin-bottom: 16px; }
+    .tab-btn { padding: 8px 14px; border: 1px solid #ccc; background: #f9f9f9; cursor: pointer; border-radius: 4px; }
+    .tab-btn.active { background: #2563eb; color: white; border-color: #2563eb; }
+    .panel { display: none; }
+    .panel.active { display: block; }
+    #loginBox { max-width: 320px; margin: 60px auto; }
+    input, select { padding: 6px; margin: 4px 0; width: 100%; box-sizing: border-box; }
+    button.primary { background: #2563eb; color: white; border: none; padding: 8px 14px; border-radius: 4px; cursor: pointer; }
+    pre { background: #f4f4f4; padding: 10px; border-radius: 4px; overflow-x: auto; font-size: 12px; }
+    .error { color: #b91c1c; }
+    .badge { background: #eef2ff; color: #3730a3; padding: 2px 8px; border-radius: 10px; font-size: 12px; }
+  </style>
+</head>
+<body>
+
+  <div id="loginBox">
+    <h1>AV Operations Console</h1>
+    <input id="username" placeholder="Username" />
+    <input id="password" type="password" placeholder="Password" />
+    <button class="primary" onclick="doLogin()">Log in</button>
+    <p class="error" id="loginError"></p>
+    <p><small><b>Test accounts:</b> tech1 / tech123 (Technician) &nbsp;|&nbsp; mgr1 / mgr123 (Manager)</small></p>
+  </div>
+
+  <div id="app" style="display:none">
+    <h1>AV Operations Console <span class="badge" id="roleBadge"></span></h1>
+    <p>Signed in as <b id="displayName"></b> (<a href="#" onclick="logout()">log out</a>)</p>
+
+    <div class="tabs">
+      <div class="tab-btn active" data-tab="equipment" onclick="showTab('equipment')">Equipment Inventory</div>
+      <div class="tab-btn" data-tab="schedules" onclick="showTab('schedules')">Staff Schedules</div>
+      <div class="tab-btn" id="commandTabBtn" data-tab="command" onclick="showTab('command')" style="display:none">Trigger Device Command</div>
+    </div>
+
+    <div class="panel active" id="panel-equipment"><div id="equipmentTable">Loading...</div></div>
+    <div class="panel" id="panel-schedules"><div id="schedulesTable">Loading...</div></div>
+
+    <div class="panel" id="panel-command">
+      <h3>Trigger Device Command</h3>
+      <label>Device</label>
+      <select id="deviceSelect"></select>
+      <label>Command</label>
+      <select id="commandSelect"></select>
+      <div id="valueField"></div>
+      <button class="primary" onclick="trigger()">Trigger Device Command</button>
+      <p id="triggerStatus"></p>
+      <h4>Generated JSON payload</h4>
+      <pre id="payloadOutput">No payload generated yet.</pre>
+    </div>
+  </div>
+
+<script>
+  let sessionToken = null;
+  let role = null;
+  let equipmentCache = [];
+
+  function doLogin() {
+    const username = document.getElementById('username').value.trim();
+    const password = document.getElementById('password').value;
+    google.script.run.withSuccessHandler(function (res) {
+      if (!res.success) {
+        document.getElementById('loginError').innerText = res.message;
+        return;
+      }
+      sessionToken = res.token;
+      role = res.role;
+      document.getElementById('loginBox').style.display = 'none';
+      document.getElementById('app').style.display = 'block';
+      document.getElementById('displayName').innerText = res.displayName;
+      document.getElementById('roleBadge').innerText = res.role;
+      if (role === 'Manager') {
+        document.getElementById('commandTabBtn').style.display = 'block';
+      }
+      loadEquipment();
+      loadSchedules();
+    }).login(username, password);
+  }
+
+  function logout() {
+    sessionToken = null;
+    role = null;
+    document.getElementById('app').style.display = 'none';
+    document.getElementById('loginBox').style.display = 'block';
+    document.getElementById('username').value = '';
+    document.getElementById('password').value = '';
+  }
+
+  function showTab(name) {
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === name));
+    document.querySelectorAll('.panel').forEach(p => p.classList.toggle('active', p.id === 'panel-' + name));
+  }
+
+  function renderTable(container, rows) {
+    if (!rows.length) { container.innerHTML = '<i>No rows.</i>'; return; }
+    const headers = Object.keys(rows[0]);
+    let html = '<table><thead><tr>' + headers.map(h => '<th>' + h + '</th>').join('') + '</tr></thead><tbody>';
+    rows.forEach(r => {
+      html += '<tr>' + headers.map(h => '<td>' + r[h] + '</td>').join('') + '</tr>';
+    });
+    html += '</tbody></table>';
+    container.innerHTML = html;
+  }
+
+  function loadEquipment() {
+    google.script.run.withSuccessHandler(function (rows) {
+      equipmentCache = rows;
+      renderTable(document.getElementById('equipmentTable'), rows);
+      populateDeviceSelect(rows);
+    }).getEquipment(sessionToken);
+  }
+
+  function loadSchedules() {
+    google.script.run.withSuccessHandler(function (rows) {
+      renderTable(document.getElementById('schedulesTable'), rows);
+    }).getSchedules(sessionToken);
+  }
+
+  function populateDeviceSelect(rows) {
+    const sel = document.getElementById('deviceSelect');
+    sel.innerHTML = rows.map(r => '<option value="' + r.device_id + '">' + r.device_id + ' - ' + r.device_name + '</option>').join('');
+    updateCommandOptions();
+    sel.onchange = updateCommandOptions;
+  }
+
+  function updateCommandOptions() {
+    const deviceId = document.getElementById('deviceSelect').value;
+    const device = equipmentCache.filter(d => d.device_id === deviceId)[0];
+    const commands = device ? String(device.supported_commands).split(',').map(s => s.trim()) : [];
+    const sel = document.getElementById('commandSelect');
+    sel.innerHTML = commands.map(c => '<option value="' + c + '">' + c + '</option>').join('');
+    sel.onchange = updateValueField;
+    updateValueField();
+  }
+
+  function updateValueField() {
+    const command = document.getElementById('commandSelect').value;
+    const container = document.getElementById('valueField');
+    if (command === 'set_input') {
+      container.innerHTML = '<label>Input source</label><select id="valueInput"><option>HDMI1</option><option>HDMI2</option><option>DisplayPort</option><option>USB-C</option></select>';
+    } else if (command === 'set_volume') {
+      container.innerHTML = '<label>Volume (0-100)</label><input id="valueInput" type="number" min="0" max="100" value="50" />';
+    } else {
+      container.innerHTML = '';
+    }
+  }
+
+  function trigger() {
+    const deviceId = document.getElementById('deviceSelect').value;
+    const command = document.getElementById('commandSelect').value;
+    const valueEl = document.getElementById('valueInput');
+    const value = valueEl ? valueEl.value : null;
+
+    document.getElementById('triggerStatus').innerText = 'Sending...';
+    google.script.run
+      .withSuccessHandler(function (res) {
+        document.getElementById('triggerStatus').innerText = 'Sent. Endpoint responded HTTP ' + res.httpStatus;
+        document.getElementById('payloadOutput').innerText = JSON.stringify(res.payload, null, 2);
+      })
+      .withFailureHandler(function (err) {
+        document.getElementById('triggerStatus').innerText = 'Error: ' + err.message;
+      })
+      .triggerDeviceCommand(sessionToken, deviceId, command, value);
+  }
+</script>
+</body>
+</html>

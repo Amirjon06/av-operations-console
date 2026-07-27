@@ -1,0 +1,7 @@
+# No [theme] block on purpose: leaving it out keeps Streamlit's built-in
+# System / Light / Dark appearance menu available, and the app reads the active
+# theme at runtime (see active_theme() in app.py) so its custom tables and cards
+# restyle themselves to match whichever the user picks.
+
+[browser]
+gatherUsageStats = false

@@ -1,0 +1,56 @@
+[
+  {
+    "device_id": "PROJ-101",
+    "device_name": "Epson Pro Cinema Projector",
+    "type": "Projector",
+    "location": "Kimmel 802",
+    "ip_address": "10.20.4.11",
+    "status": "Online",
+    "supported_commands": ["power_on", "power_off", "set_input", "mute", "unmute"]
+  },
+  {
+    "device_id": "DISP-204",
+    "device_name": "Samsung 85in Smart Display",
+    "type": "Smart Display",
+    "location": "Bobst LL2 Studio",
+    "ip_address": "10.20.4.22",
+    "status": "Online",
+    "supported_commands": ["power_on", "power_off", "set_input", "set_volume"]
+  },
+  {
+    "device_id": "SWITCH-07",
+    "device_name": "Extron Matrix Switcher",
+    "type": "Switcher",
+    "location": "Kimmel 802",
+    "ip_address": "10.20.4.33",
+    "status": "Online",
+    "supported_commands": ["set_input", "power_on", "power_off"]
+  },
+  {
+    "device_id": "DSP-12",
+    "device_name": "QSC Core DSP",
+    "type": "DSP",
+    "location": "Global Center 370J",
+    "ip_address": "10.20.4.44",
+    "status": "Offline",
+    "supported_commands": ["power_on", "power_off", "set_volume", "mute", "unmute"]
+  },
+  {
+    "device_id": "PROJ-118",
+    "device_name": "Panasonic Laser Projector",
+    "type": "Projector",
+    "location": "Global Center 370J",
+    "ip_address": "10.20.4.55",
+    "status": "Online",
+    "supported_commands": ["power_on", "power_off", "set_input", "mute", "unmute"]
+  },
+  {
+    "device_id": "DISP-311",
+    "device_name": "LG Video Wall Controller",
+    "type": "Smart Display",
+    "location": "Paulson Center Atrium",
+    "ip_address": "10.20.4.66",
+    "status": "Online",
+    "supported_commands": ["power_on", "power_off", "set_input", "set_volume"]
+  }
+]

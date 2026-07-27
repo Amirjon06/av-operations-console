@@ -1,0 +1,7 @@
+venv/
+.venv/
+__pycache__/
+*.pyc
+.DS_Store
+command_audit_log.jsonl
+.streamlit/secrets.toml

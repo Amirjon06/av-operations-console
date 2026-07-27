@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sign in · AV Operations</title>
+<link rel="icon" type="image/png" href="{{ url_for('static', filename='img/favicon.png') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/styles.css') }}">
+</head>
+<body>
+<div class="login-wrap">
+  <div class="login-grid">
+
+    <div class="login-pitch">
+      <div class="login-brand">
+        <img class="brand-mark brand-mark-lg"
+             src="{{ url_for('static', filename='img/nyu-torch.png') }}"
+             alt="NYU torch" width="44" height="44">
+        <div class="brand-name">NYU</div>
+        <div class="brand-divider"></div>
+        <div class="brand-sub">AV Operations</div>
+      </div>
+
+      <h1>AV Operations Console</h1>
+      <p>Unified control center for equipment inventory, staff schedules, and device automation.</p>
+
+      <div class="feature">
+        <div class="feature-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></svg></div>
+        <div class="feature-text"><strong>Two sources, one view</strong>Equipment inventory and staff schedules joined by room.</div>
+      </div>
+      <div class="feature">
+        <div class="feature-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg></div>
+        <div class="feature-text"><strong>Role-based access control</strong>Device control restricted to managers and enforced server-side.</div>
+      </div>
+      <div class="feature">
+        <div class="feature-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m16 18 6-6-6-6M8 6l-6 6 6 6"/></svg></div>
+        <div class="feature-text"><strong>JSON device control</strong>Builds and dispatches control payloads to AV hardware over HTTP.</div>
+      </div>
+    </div>
+
+    <div class="login-card">
+      <h2>Sign in</h2>
+      <div class="sub">Use one of the test accounts below.</div>
+
+      <form id="loginForm" autocomplete="off">
+        <div class="field">
+          <label for="username">Username</label>
+          <input type="text" id="username" name="username" required autofocus>
+        </div>
+        <div class="field">
+          <label for="password">Password</label>
+          <input type="password" id="password" name="password" required>
+        </div>
+        <div id="loginError" class="notice error hidden" style="margin-bottom:12px">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 8v4M12 16h.01"/></svg>
+          <span></span>
+        </div>
+        <button type="submit" class="btn-primary">Sign In</button>
+      </form>
+
+      <div class="test-accounts">
+        <div class="t-head">Test accounts</div>
+        <div class="test-account">
+          <div><strong>Manager</strong><div class="creds">mgr1 / mgr123</div></div>
+          <button type="button" data-u="mgr1" data-p="mgr123">Use</button>
+        </div>
+        <div class="test-account">
+          <div><strong>Technician</strong><div class="creds">tech1 / tech123</div></div>
+          <button type="button" data-u="tech1" data-p="tech123">Use</button>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<script>
+// Respect the theme chosen on the dashboard.
+document.documentElement.setAttribute("data-theme", localStorage.getItem("av-theme") || "light");
+
+document.querySelectorAll(".test-account button").forEach(function (b) {
+    b.addEventListener("click", function () {
+        document.getElementById("username").value = b.dataset.u;
+        document.getElementById("password").value = b.dataset.p;
+    });
+});
+
+document.getElementById("loginForm").addEventListener("submit", async function (e) {
+    e.preventDefault();
+    var box = document.getElementById("loginError");
+    box.classList.add("hidden");
+    var res = await fetch("/api/login", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+            username: document.getElementById("username").value,
+            password: document.getElementById("password").value
+        })
+    });
+    if (res.ok) {
+        window.location.href = "/";
+    } else {
+        var data = await res.json().catch(function () { return {}; });
+        box.querySelector("span").textContent = data.error || "Sign in failed.";
+        box.classList.remove("hidden");
+    }
+});
+</script>
+</body>
+</html>

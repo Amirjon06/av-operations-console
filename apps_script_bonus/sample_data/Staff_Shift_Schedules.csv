@@ -1,0 +1,11 @@
+staff_id,name,role,room,shift_date,start_time,end_time
+S-01,Jessica Lee,Technician,Kimmel 905,2026-07-27,08:00,16:00
+S-02,Daniel Kim,Technician,Kimmel 906,2026-07-27,10:00,18:00
+S-03,Michael Chen,Manager,Kimmel 905,2026-07-27,09:00,17:00
+S-04,Sarah Johnson,Technician,Kimmel 907,2026-07-27,12:00,20:00
+S-05,David Smith,Technician,Bobst LL2 Studio,2026-07-27,14:00,22:00
+S-06,Emily Davis,Technician,Global Center 370J,2026-07-27,16:00,00:00
+S-07,Marcus Webb,Manager,Paulson Center Atrium,2026-07-27,09:00,17:00
+S-08,Priya Nair,Technician,Tisch Hall 201,2026-07-27,11:00,19:00
+S-09,Jordan Blake,Technician,Kimmel 905,2026-07-28,08:00,16:00
+S-10,Elena Cho,Manager,Silver Center 405,2026-07-28,10:00,18:00
